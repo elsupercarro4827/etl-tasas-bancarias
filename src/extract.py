@@ -1,23 +1,55 @@
 import os
-from io import StringIO
+from pathlib import Path
 import pandas as pd
 import requests
 from dotenv import load_dotenv
 
 load_dotenv()
-api_key = os.getenv("FRED_API_KEY")
+API_KEY = os.getenv("FRED_API_KEY")
 
-serie_id = "FEDFUNDS"
-url = "https://fred.stlouisfed.org/graph/fredgraph.csv"
-params = {
-    "id": serie_id,
-    "api_key": api_key,
-    "cosd": "2021-01-01",  # Fecha inicial
+SERIES = {
+    "FEDFUNDS": "Tasa de interes de referencia de la Fed",
+    "DGS10": "Rendimiento del Bono del Tesoro a 10 anos",
+    "CPIAUCSL": "Indice de Precios al Consumidor (IPC / Inflacion)",
+    "UNRATE": "Tasa de desempleo en EE.UU.",
 }
 
-response = requests.get(url, params=params, timeout=30)
-response.raise_for_status()
+BASE_DIR = Path(__file__).resolve().parent.parent
+RAW_DIR = BASE_DIR / "data" / "raw"
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+API_URL = "https://api.stlouisfed.org/fred/series/observations"
 
-df = pd.read_csv(StringIO(response.text))
-print(df.head(10))
-print("\nTipos de datos:\n", df.dtypes)
+
+def descargar_serie(serie_id: str, fecha_inicio: str = "2021-01-01") -> pd.DataFrame:
+    if not API_KEY:
+        raise ValueError("Falta FRED_API_KEY en el archivo .env")
+
+    params = {
+        "series_id": serie_id,
+        "api_key": API_KEY,
+        "observation_start": fecha_inicio,
+        "file_type": "json",
+    }
+    response = requests.get(API_URL, params=params, timeout=30)
+    response.raise_for_status()
+
+    payload = response.json()
+    observaciones = payload.get("observations", [])
+
+    df = pd.DataFrame(observaciones)
+    df = df[["date", "value"]]
+    df["serie_id"] = serie_id
+    return df
+
+
+def main() -> None:
+    for codigo, descripcion in SERIES.items():
+        print(f"Descargando {codigo} ({descripcion})...")
+        df_serie = descargar_serie(codigo)
+        ruta_archivo = RAW_DIR / f"{codigo.lower()}.csv"
+        df_serie.to_csv(ruta_archivo, index=False)
+        print(f"Guardado en {ruta_archivo} ({len(df_serie)} filas)")
+
+
+if __name__ == "__main__":
+    main()

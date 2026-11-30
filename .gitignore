@@ -1,5 +1,16 @@
+# Entornos virtuales y secretos
 .env
 venv/
+.venv/
+
+# IDEs y editores
+.idea/
+.vscode/
+
+# Caché de Python
 __pycache__/
-data/raw/*.csv
-*.pyc
+*.py[cod]
+
+# Datos locales descargados (para no subir CSVs gigantes a GitHub)
+data/
+*.csv
