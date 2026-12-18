@@ -30,6 +30,7 @@ def descargar_serie(serie_id: str, fecha_inicio: str = "2021-01-01") -> pd.DataF
         "observation_start": fecha_inicio,
         "file_type": "json",
     }
+
     response = requests.get(API_URL, params=params, timeout=30)
     response.raise_for_status()
 
