@@ -77,7 +77,7 @@ etl-tasas-bancarias/
    ```
 
 3. **Configurar variables de entorno**  
-Copia el `.env` generado por bash y completa tu `FRED_API_KEY` y las credenciales de PostgreSQL.
+Copia el `.env` generado por bash y completa tu `FRED_API_KEY` yendo a la página oficial de FRED (`https://fred.stlouisfed.org/docs/api/api_key.html`) para registrarse y obtenerla y las credenciales de PostgreSQL.
 
 4. **Levantar PostgreSQL con Docker**
    ```bash
