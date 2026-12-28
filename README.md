@@ -1,6 +1,6 @@
 # Monitor de indicadores macroeconómicos (FRED)
 
-Pipeline ETL end-to-end en **Python**, **Docker + PostgreSQL** y **Power BI** para extraer, limpiar, modelar y visualizar indicadores macroeconómicos de la Reserva Federal de EE. UU. (FRED).
+Pipeline ETL en **Python**, **Docker + PostgreSQL** y **Power BI** para extraer, limpiar, modelar y visualizar indicadores macroeconómicos de la Reserva Federal de EE. UU. (FRED).
 
 ![Vista previa del tablero en Power BI](dashboard/vista_previa_tablero_1.png)
 
@@ -18,7 +18,7 @@ Pipeline ETL end-to-end en **Python**, **Docker + PostgreSQL** y **Power BI** pa
 El flujo se ejecuta de forma secuencial desde `src/pipeline.py`:
 
 1. **Extracción (`src/extract.py`):** Descarga las series desde la API de FRED y guarda los archivos originales en `data/raw/`.
-2. **Transformación (`src/transform.py`):** Limpia valores, aplica relleno hacia adelante (`ffill`) para generar `valor_limpio`, calcula variaciones porcentuales (`pct_change() * 100` mensual e interanual a 12 periodos) y una media móvil de 30 registros (`media_movil_30d`), exportando a `data/processed/indicadores_limpios.csv`.
+2. **Transformación (`src/transform.py`):** Limpia valores y genera un valor_limpio aplicando relleno hacia adelante (ffill) para completar huecos vacíos con el último dato válido anterior. Luego calcula las variaciones porcentuales (pct_change() * 100 mensual e interanual a 12 periodos) y una media móvil de 30 registros (media_movil_30d), guardando el resultado en `data/processed/indicadores_limpios.csv`.
 3. **Carga (`src/load.py`):** Carga los datos en un esquema en estrella en PostgreSQL (`sql/schema.sql`) compuesto por:
    * `dim_tiempo`
    * `dim_indicador`
@@ -33,12 +33,18 @@ El flujo se ejecuta de forma secuencial desde `src/pipeline.py`:
 ```text
 etl-tasas-bancarias/
 ├── dashboard/
-│   ├── monitor_macroeconomico.pbix
-│   └── preview_tablero.png
+│   ├── arquitectura_etl.png
+│   └── indicadores_fred.pbix
+│   └── vista_previa_tablero_1.png
+│   └── vista_previa_tablero_2.png
 ├── data/
 │   ├── processed/
 │   │   └── indicadores_limpios.csv
 │   └── raw/
+│   │   └── cpiaucsl.csv
+│   │   └── dgs10.csv
+│   │   └── fedfunds.csv
+│   │   └── unrate.csv
 ├── sql/
 │   └── schema.sql
 ├── src/
@@ -46,7 +52,7 @@ etl-tasas-bancarias/
 │   ├── transform.py
 │   ├── load.py
 │   └── pipeline.py
-├── .env.example
+├── .env
 ├── .gitignore
 ├── docker-compose.yml
 ├── README.md
